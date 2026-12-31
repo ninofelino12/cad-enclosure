@@ -208,8 +208,10 @@ func initDB() {
 				u, _ := json.Marshal(b.USBCutout)
 				uc = string(u)
 			}
-			db.Exec("INSERT INTO boards (id,name,family,width,height,thickness,mount_holes,usb_cutout,antenna_keep) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-				b.ID, b.Name, b.Family, b.Width, b.Height, b.Thickness, string(mh), uc, b.AntennaKeep)
+			if _, err := db.Exec("INSERT INTO boards (id,name,family,width,height,thickness,mount_holes,usb_cutout,antenna_keep) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+				b.ID, b.Name, b.Family, b.Width, b.Height, b.Thickness, string(mh), uc, b.AntennaKeep); err != nil {
+			fmt.Println("board seed error:", b.ID, err)
+		}
 		}
 	}
 	// load boards from db
