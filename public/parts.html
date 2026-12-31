@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CAD Parts - Design Enclosure</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#1e1e2e;color:#cdd6f4;display:flex;height:100vh;overflow:hidden}
+aside{width:320px;background:#181825;padding:12px;overflow:auto;border-right:1px solid #313244}
+main{flex:1;display:flex;flex-direction:column}
+header{padding:8px 12px;background:#181825;border-bottom:1px solid #313244;display:flex;gap:8px;align-items:center}
+#canvasWrap{flex:1;position:relative;overflow:hidden;background:#11111b}
+canvas{display:block}
+.panel{margin-bottom:14px}
+.panel h3{margin:6px 0;font-size:13px;color:#89b4fa}
+label{display:block;font-size:12px;margin:4px 0}
+input,select,button{width:100%;padding:6px;border-radius:6px;border:1px solid #313244;background:#313244;color:#cdd6f4;font-size:12px;box-sizing:border-box}
+button{cursor:pointer;background:#89b4fa;color:#1e1e2e;font-weight:600}
+button.secondary{background:#313244;color:#cdd6f4}
+.row{display:flex;gap:6px}
+.row>*{flex:1}
+.dim{font-family:monospace;font-size:12px;background:#313244;padding:6px;border-radius:6px;margin:2px 0}
+.status{font-size:11px;color:#a6adc8}
+.partItem{background:#313244;padding:6px;border-radius:6px;margin:4px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.partItem:hover{background:#45475a}
+.placed{background:#313244;padding:6px;border-radius:6px;margin:4px 0;font-size:12px}
+a{color:#89b4fa;text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<aside>
+  <h2 style="margin:0 0 8px">Parts Designer</h2>
+  <div style="margin-bottom:8px"><a href="/">CAD Enclosure</a><a href="/parts">Parts</a></div>
+  <div class="panel">
+    <h3>Base board / enclosure</h3>
+    <select id="boardSel"></select>
+    <label>Board rotation<select id="boardRot"><option value="0">0 deg</option><option value="90">90 deg</option></select></label>
+    <label>Wall<input id="wall" type="number" step="0.1" value="2.0"></label>
+    <label>Clearance<input id="clearance" type="number" step="0.1" value="1.5"></label>
+    <label>Corner radius<input id="cr" type="number" step="0.1" value="3.0"></label>
+  </div>
+  <div class="panel">
+    <h3>Part catalog</h3>
+    <div id="catalog"></div>
+    <details style="margin-top:6px">
+      <summary style="cursor:pointer;font-size:12px">Add custom part</summary>
+      <label>Name<input id="pname"></label>
+      <label>Kind<input id="pkind" value="component"></label>
+      <div class="row">
+        <label>W<input id="pw" type="number" step="0.1" value="20"></label>
+        <label>H<input id="ph" type="number" step="0.1" value="20"></label>
+      </div>
+      <label>Thick<input id="pt" type="number" step="0.1" value="5"></label>
+      <label>Color<input id="pc" type="color" value="#a6e3a1"></label>
+      <button id="addPart">Add part</button>
+    </details>
+  </div>
+  <div class="panel">
+    <h3>Placed parts</h3>
+    <div id="placed"></div>
+  </div>
+  <div class="panel">
+    <h3>Designs</h3>
+    <label>Design name<input id="dname" value="design-1"></label>
+    <div class="row">
+      <button id="saveDesign">Save</button>
+      <button id="loadDesigns" class="secondary">Load list</button>
+    </div>
+    <select id="designSel" style="margin-top:6px"></select>
+    <button id="loadDesign" class="secondary" style="margin-top:6px">Load selected</button>
+  </div>
+  <div class="status" id="status"></div>
+</aside>
+<main>
+  <header>
+    <span>Parts Designer - drag parts inside enclosure</span>
+    <span style="margin-left:auto;font-size:11px;color:#a6adc8">Click catalog to add, drag to move</span>
+  </header>
+  <div id="canvasWrap"><canvas id="c"></canvas></div>
+</main>
+<script src="/static/parts.js"></script>
+</body>
+</html>

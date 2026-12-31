@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CAD Enclosure - ESP32/ESP8266</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#1e1e2e;color:#cdd6f4;display:flex;height:100vh;overflow:hidden}
+aside{width:300px;background:#181825;padding:12px;overflow:auto;border-right:1px solid #313244}
+main{flex:1;display:flex;flex-direction:column}
+header{padding:8px 12px;background:#181825;border-bottom:1px solid #313244;display:flex;gap:8px;align-items:center}
+#canvasWrap{flex:1;position:relative;overflow:hidden;background:#11111b}
+canvas{display:block}
+.panel{margin-bottom:14px}
+.panel h3{margin:6px 0;font-size:13px;color:#89b4fa}
+label{display:block;font-size:12px;margin:4px 0}
+input,select,button{width:100%;padding:6px;border-radius:6px;border:1px solid #313244;background:#313244;color:#cdd6f4;font-size:12px}
+button{cursor:pointer;background:#89b4fa;color:#1e1e2e;font-weight:600}
+button.secondary{background:#313244;color:#cdd6f4}
+.row{display:flex;gap:6px}
+.row>*{flex:1}
+.dim{font-family:monospace;font-size:12px;background:#313244;padding:6px;border-radius:6px;margin:2px 0}
+.status{font-size:11px;color:#a6adc8}
+</style>
+</head>
+<body>
+<aside>
+  <h2 style="margin:0 0 8px">CAD Enclosure</h2>
+  <div class="panel">
+    <h3>Board</h3>
+    <select id="boardSel"></select>
+    <div id="boardInfo" class="dim"></div>
+  </div>
+  <div class="panel">
+    <h3>Enclosure params (mm)</h3>
+    <label>Wall thickness<input id="wall" type="number" step="0.1" value="2.0"></label>
+    <label>Clearance<input id="clearance" type="number" step="0.1" value="1.5"></label>
+    <label>Corner radius<input id="cr" type="number" step="0.1" value="3.0"></label>
+    <label>Base height<input id="baseH" type="number" step="0.1" value="12.0"></label>
+    <label>Lid height<input id="lidH" type="number" step="0.1" value="8.0"></label>
+    <label><input id="vents" type="checkbox" checked> Vent slots</label>
+  </div>
+  <div class="panel">
+    <h3>Dimensions</h3>
+    <div id="dims"></div>
+  </div>
+  <div class="panel">
+    <h3>Export</h3>
+    <div class="row">
+      <button id="exportSvg">SVG</button>
+      <button id="exportJson" class="secondary">JSON</button>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+</aside>
+<main>
+  <header>
+    <a href="/" style="color:#89b4fa;text-decoration:none">CAD</a>
+    <a href="/parts" style="color:#89b4fa;text-decoration:none;margin-left:12px">Parts</a>
+    <span style="margin-left:12px">2D CAD - Top view (mm)</span>
+    <span style="margin-left:auto;display:flex;gap:6px">
+      <button id="zoomIn" style="width:auto;padding:4px 8px">Zoom +</button>
+      <button id="zoomOut" style="width:auto;padding:4px 8px">Zoom -</button>
+      <button id="rotView" style="width:auto;padding:4px 8px">Rotate</button>
+      <button id="mirX" style="width:auto;padding:4px 8px">Mirror X</button>
+      <button id="mirY" style="width:auto;padding:4px 8px">Mirror Y</button>
+      <button id="resetView" style="width:auto;padding:4px 8px">Reset</button>
+    </span>
+  </header>
+  <div id="canvasWrap"><canvas id="c"></canvas></div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
