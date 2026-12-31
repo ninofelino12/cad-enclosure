@@ -1,3 +1,5 @@
 .env
 *.exe
 cad-enclosure
+.vercel
+.env*

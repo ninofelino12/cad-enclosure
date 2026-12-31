@@ -164,6 +164,17 @@ func initDB() {
 				parts JSONB NOT NULL DEFAULT '[]'::jsonb,
 				created_at TIMESTAMP NOT NULL DEFAULT NOW()
 			)`,
+			`CREATE TABLE IF NOT EXISTS boards (
+				id TEXT PRIMARY KEY,
+				name TEXT NOT NULL,
+				family TEXT NOT NULL,
+				width DOUBLE PRECISION NOT NULL,
+				height DOUBLE PRECISION NOT NULL,
+				thickness DOUBLE PRECISION NOT NULL,
+				mount_holes JSONB NOT NULL DEFAULT '[]'::jsonb,
+				usb_cutout JSONB,
+				antenna_keep DOUBLE PRECISION NOT NULL DEFAULT 0
+			)`,
 		}
 		for _, s := range stmts {
 			if _, err := db.Exec(s); err != nil {
@@ -186,7 +197,44 @@ func initDB() {
 					p.Name, p.Kind, p.Width, p.Height, p.Thick, p.Color)
 			}
 		}
-		fmt.Println("Neon/Postgres connected")
+		// seed boards if empty
+	var bn int
+	db.QueryRow("SELECT COUNT(*) FROM boards").Scan(&bn)
+	if bn == 0 {
+		for _, b := range boards {
+			mh, _ := json.Marshal(b.MountHoles)
+			var uc interface{}
+			if b.USBCutout != nil {
+				u, _ := json.Marshal(b.USBCutout)
+				uc = string(u)
+			}
+			db.Exec("INSERT INTO boards (id,name,family,width,height,thickness,mount_holes,usb_cutout,antenna_keep) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+				b.ID, b.Name, b.Family, b.Width, b.Height, b.Thickness, string(mh), uc, b.AntennaKeep)
+		}
+	}
+	// load boards from db
+	rows, err := db.Query("SELECT id,name,family,width,height,thickness,mount_holes,usb_cutout,antenna_keep FROM boards ORDER BY id")
+	if err == nil {
+		defer rows.Close()
+		loaded := []Board{}
+		for rows.Next() {
+			var b Board
+			var mh []byte
+			var uc sql.NullString
+			rows.Scan(&b.ID, &b.Name, &b.Family, &b.Width, &b.Height, &b.Thickness, &mh, &uc, &b.AntennaKeep)
+			json.Unmarshal(mh, &b.MountHoles)
+			if uc.Valid && uc.String != "" {
+				var c Cutout
+				json.Unmarshal([]byte(uc.String), &c)
+				b.USBCutout = &c
+			}
+			loaded = append(loaded, b)
+		}
+		if len(loaded) > 0 {
+			boards = loaded
+		}
+	}
+	fmt.Println("Neon/Postgres connected")
 	})
 }
 
